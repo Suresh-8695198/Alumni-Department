@@ -1,0 +1,35 @@
+[Unit]
+Description=Alumni Department Backend Gunicorn daemon
+After=network.target
+
+[Service]
+Type=notify
+User=ubuntu
+Group=www-data
+WorkingDirectory=/var/www/alumni-department/department_backend
+Environment="PATH=/var/www/alumni-department/department_backend/venv/bin"
+Environment="DJANGO_SETTINGS_MODULE=department_backend.settings"
+
+# Gunicorn command
+ExecStart=/var/www/alumni-department/department_backend/venv/bin/gunicorn \
+          --workers 3 \
+          --worker-class sync \
+          --bind 127.0.0.1:8001 \
+          --timeout 120 \
+          --max-requests 1000 \
+          --max-requests-jitter 50 \
+          --access-logfile /var/log/gunicorn/alumni-department-access.log \
+          --error-logfile /var/log/gunicorn/alumni-department-error.log \
+          --log-level info \
+          department_backend.wsgi:application
+
+# Restart policy
+Restart=on-failure
+RestartSec=5s
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
